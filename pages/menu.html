@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barlas Balık | QR Menü</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:Poppins, sans-serif;
+  color:#fff;
+  background:#000 url('../img/menu.png') center/cover fixed no-repeat;
+}
+
+/* Dark overlay */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:linear-gradient(rgba(0,0,0,.80), rgba(0,0,0,.96));
+  z-index:-1;
+}
+
+header{text-align:center;padding:30px 15px 10px;}
+.logo img{width:200px}
+
+.title{font-family:'Playfair Display',serif;font-size:34px;margin-top:8px;letter-spacing:2px;}
+.subtitle{opacity:.7;font-size:14px;margin-top:4px}
+
+.search{max-width:650px;margin:20px auto 10px;padding:0 14px;}
+.search input{
+  width:100%;padding:14px 18px;border-radius:40px;border:none;outline:none;
+  background:rgba(255,255,255,.08);color:#fff;backdrop-filter:blur(8px);
+}
+
+.category{max-width:700px;margin:25px auto;padding:0 14px;}
+.category-title{
+  font-family:'Playfair Display',serif;font-size:26px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+}
+
+.items{display:none}
+.category.active .items{display:block}
+
+.card{
+  display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:12px;
+  border-radius:18px;background:rgba(255,255,255,.07);
+  backdrop-filter:blur(10px);transition:.25s;cursor:pointer;
+}
+.card:hover{background:rgba(255,255,255,.13)}
+
+.card img{width:70px;height:70px;border-radius:14px;object-fit:cover}
+.info{flex:1}
+.name{font-weight:600}
+.desc{font-size:12px;opacity:.65;margin-top:2px}
+.price{color:#d4af37;font-weight:600;font-size:15px}
+
+footer{text-align:center;padding:35px 10px 25px;color:#aaa;font-size:13px}
+
+/* MODAL */
+.modal{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:.3s;z-index:9999;
+}
+.modal.active{opacity:1;pointer-events:auto}
+
+.modal-content{
+  width:90%;max-width:420px;background:#111;border-radius:22px;
+  padding:22px;text-align:center;animation:popup .25s ease;
+}
+
+.modal-content img{
+  width:100%;height:220px;object-fit:cover;border-radius:16px;margin-bottom:15px;
+}
+
+.modal-content h2{font-family:'Playfair Display',serif;margin-bottom:8px}
+.modal-content p{opacity:.75;margin-bottom:14px}
+.modal-price{font-size:22px;font-weight:600;color:#d4af37}
+
+@keyframes popup{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+
+@media(max-width:480px){
+  .title{font-size:26px}
+  .card img{width:60px;height:60px}
+}
+/* OVERLAY */
+#menuOverlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0, 0, 0, 0.263);
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:9998;
+}
+
+#menuOverlay.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* NAV PANEL */
+nav{
+  position:fixed;
+  top:80px;
+  right:-100%;
+  width:240px;
+  background:rgba(15, 15, 15, 0.123);
+  backdrop-filter:blur(12px);
+  border-radius:18px 0 0 18px;
+  padding:30px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  transition:.35s;
+  z-index:9999;
+}
+
+nav.active{right:0}
+
+nav a{
+  text-decoration:none;
+  color:#fff;
+  font-size:16px;
+  font-weight:500;
+  text-align:center;
+  transition:.25s;
+}
+
+nav a:hover{
+  color:#d4af37;
+  transform:translateX(-5px);
+}
+
+/* HAMBURGER */
+.hamburger{
+  width:28px;
+  height:22px;
+  display:none;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+}
+
+.hamburger span{
+  height:3px;
+  background:#fff;
+  border-radius:3px;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .hamburger{display:flex}
+}
+
+</style>
+</head>
+
+<body>
+
+  <header>
+
+    <div class="topbar">
+        <div class="logo">
+          <img src="../img/barlas-png.png">
+        </div>
+  
+        <div class="hamburger" onclick="toggleMenu()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+    </div>
+  
+    <!-- Overlay -->
+    <div id="menuOverlay" onclick="closeMenu()"></div>
+  
+    <nav id="navMenu">
+        <a href="../index.html">Ana Sayfa</a>
+        <a href="../index.html#location">Konum</a>
+        <a href="tel:+905434417377">Rezervasyon</a>
+    </nav>
+  
+    <div class="subtitle">Hoş Geldiniz</div>
+  
+  </header>
+  
+
+<div class="search">
+  <input type="text" placeholder="Menüde ara..." onkeyup="searchMenu(this.value)">
+</div>
+
+<!-- BALIK --> <div class="category active"> <div class="category-title" onclick="toggle(this)">Balıklar</div> <div class="items"> <div class="card"><img src="../img/levrek.jpg"><div class="info"><div class="name">Levrek Izgara</div><div class="desc">Izgara sebze ile servis edilir</div></div><div class="price">420 ₺</div></div> <div class="card"><img src="../img/cipura.jpg"><div class="info"><div class="name">Çipura Izgara</div><div class="desc">Günlük taze ürün</div></div><div class="price">390 ₺</div></div> <div class="card"><img src="../img/mercan.jpg"><div class="info"><div class="name">Mercan Izgara</div><div class="desc">Özel sos ile</div></div><div class="price">480 ₺</div></div> </div> </div> <!-- MEZE --> <div class="category"> <div class="category-title" onclick="toggle(this)">Mezeler</div> <div class="items"> <div class="card"><img src="../img/kopeoglu.jpg"><div class="info"><div class="name">Meze Tabağı</div></div><div class="price">260 ₺</div></div> </div> </div> <!-- TATLI --> <div class="category"> <div class="category-title" onclick="toggle(this)">Tatlılar</div> <div class="items"> <div class="card"><img src="../img/trilice.png"><div class="info"><div class="name">TRİLİÇE</div></div><div class="price">160 ₺</div></div> </div> </div> <!-- ICECEK --> <div class="category"> <div class="category-title" onclick="toggle(this)">İçecekler</div> <div class="items"> <div class="card"><img src="../img/kola.jpg"><div class="info"><div class="name">Kola</div></div><div class="price">40 ₺</div></div> <div class="card"><img src="../img/fusetea.jpg"><div class="info"><div class="name">Fuse Tea</div></div><div class="price">90 ₺</div></div> </div> </div>
+
+<footer>© 2026 Barlas Balık</footer>
+
+<!-- MODAL -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+      <img id="modalImg">
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc"></p>
+      <div id="modalPrice" class="modal-price"></div>
+  </div>
+</div>
+
+<script>
+function toggle(el){
+  el.parentElement.classList.toggle('active');
+}
+
+function searchMenu(text){
+  text=text.toLowerCase();
+  document.querySelectorAll('.card').forEach(card=>{
+    card.style.display = card.innerText.toLowerCase().includes(text)?'flex':'none';
+  });
+}
+
+const modal=document.getElementById("productModal");
+const modalImg=document.getElementById("modalImg");
+const modalTitle=document.getElementById("modalTitle");
+const modalDesc=document.getElementById("modalDesc");
+const modalPrice=document.getElementById("modalPrice");
+
+document.querySelectorAll(".card").forEach(card=>{
+  card.onclick=()=>{
+    modal.classList.add("active");
+    modalImg.src=card.querySelector("img").src;
+    modalTitle.innerText=card.querySelector(".name").innerText;
+    modalPrice.innerText=card.querySelector(".price").innerText;
+
+    const desc=card.querySelector(".desc");
+    modalDesc.innerText=desc?desc.innerText:"Detaylı bilgi için garsonumuza danışabilirsiniz.";
+  }
+});
+
+modal.onclick=e=>{
+  if(e.target===modal) modal.classList.remove("active");
+}
+const nav = document.getElementById("navMenu");
+const overlay = document.getElementById("menuOverlay");
+
+function toggleMenu(){
+  nav.classList.toggle("active");
+  overlay.classList.toggle("active");
+}
+
+function closeMenu(){
+  nav.classList.remove("active");
+  overlay.classList.remove("active");
+}
+
+</script>
+
+</body>
+</html>
